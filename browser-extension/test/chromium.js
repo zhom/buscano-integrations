@@ -98,6 +98,13 @@ async function popup(cdp, id) {
   return {
     send,
     evaluate,
-    close: () => cdp.send("Target.closeTarget", { targetId: target.targetId }),
+    /** Waits until the popup is gone, or the next click finds this one. */
+    async close() {
+      await cdp.send("Target.closeTarget", { targetId: target.targetId });
+      await until(async () => {
+        const { targetInfos } = await cdp.send("Target.getTargets");
+        return !targetInfos.some((t) => t.targetId === target.targetId);
+      });
+    },
   };
 }

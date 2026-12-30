@@ -78,7 +78,6 @@ test("the first start asks for the product, and copies it from a launch", async 
 });
 
 test("a form gets the texts that fit, and nothing is sent", async () => {
-  // Another address than in the first test: the harness finds the tab by its address.
   const popup = await open(`${origin}/submit`);
   assert.match(await popup.evaluate("document.getElementById('result').textContent"), /links to acme\.com \(nofollow\)/);
   await popup.evaluate("document.getElementById('fill').click()");

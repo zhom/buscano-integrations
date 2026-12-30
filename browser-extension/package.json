@@ -1,6 +1,6 @@
 {
   "name": "buscano-browser-extension",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Fill the submission form of a startup directory from one saved product profile",
   "homepage": "https://buscano.com/integrations/browser-extension",

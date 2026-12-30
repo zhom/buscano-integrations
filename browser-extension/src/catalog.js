@@ -29,15 +29,18 @@ export function directoryOf(rows, url) {
   return rows.find((row) => row.domain === host) ?? rows.find((row) => host.endsWith(`.${row.domain}`));
 }
 
+/** How much is known about where to submit: the form, a page for it, or only the site. @param {Directory} row */
+const known = (row) => (row.status === "form_recorded" ? 2 : row.submit_url_is_home ? 0 : 1);
+
 /**
- * Free directories that are not done. Those with a recorded form come first, then the highest rank.
+ * Free directories that are not done, the best known first, then the highest rank.
  * @param {Directory[]} rows
  * @param {Done} done
  */
 export const nextOf = (rows, done) =>
   rows
     .filter((row) => row.listing === "free" && !done[row.slug] && row.status !== "moved")
-    .toSorted((a, b) => Number(b.status === "form_recorded") - Number(a.status === "form_recorded") || (b.rank ?? -1) - (a.rank ?? -1));
+    .toSorted((a, b) => known(b) - known(a) || (b.rank ?? -1) - (a.rank ?? -1));
 
 /**
  * The profile fields that a Buscano launch has.

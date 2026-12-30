@@ -22,7 +22,7 @@ n8n 3 installs a node that n8n has not verified yet only when the environment va
 
 | Resource | Operation | Result |
 | --- | --- | --- |
-| Directory | Get Many | Directories that take a listing, highest rank first: name, submission address, category, price, rank, form fields |
+| Directory | Get Many | Directories that take a listing, highest rank first: name, submission address, category, price, rank, form fields. `submit_url_is_home` is true when no submission page is known and the address is the home page |
 | Launch | Get | One launch with its proof wall: each directory listing and whether it links back |
 | Launch | Get Many | The launches of this week or of another issue |
 

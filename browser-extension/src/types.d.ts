@@ -17,6 +17,8 @@ export interface Directory {
   name: string;
   domain: string;
   submit_url: string;
+  /** No submission page is known, so `submit_url` is the home page. */
+  submit_url_is_home: boolean;
   category: string;
   listing: "free" | "paid" | "none";
   rank: number | null;

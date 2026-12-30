@@ -108,7 +108,8 @@ test("a form gets the texts that fit, and nothing is sent", async () => {
   const result = await popup.evaluate("document.getElementById('result').textContent");
   assert.match(result, /Tiny pitch takes 8 characters/);
   assert.match(result, /Still empty: Number of employees\./);
-  assert.ok((await popup.page.evaluate("window.inputs")) >= 10);
+  // One event for each filled field, so the scripts of the page see the text.
+  assert.equal(await popup.page.evaluate("window.inputs"), 9);
   assert.equal(sent, 0);
   await shot(popup, "filled");
   if (SHOTS) await popup.page.screenshot({ path: `${SHOTS}/page.png` });

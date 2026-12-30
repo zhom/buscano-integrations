@@ -53,7 +53,7 @@ assert.deepEqual(links, [
 
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
-await page.goto(`${site}/wp-admin/post-new.php?post_type=page`);
+await page.goto(`${site}/wp-admin/post-new.php`);
 await page.waitForFunction(() => window.wp?.blocks?.getBlockType('buscano/badge') && window.wp.data.select('core/block-editor'));
 await page.evaluate(() => {
 	window.wp.data.dispatch('core/preferences')?.set('core/edit-post', 'welcomeGuide', false);

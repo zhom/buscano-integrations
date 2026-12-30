@@ -64,7 +64,7 @@ function showNext(rows) {
 }
 
 /** @param {Directory[]} rows */
-async function showSite(rows) {
+function showSite(rows) {
   const here = directoryOf(rows, tab?.url ?? "");
   $("site-name").textContent = here?.name ?? (hostOf(tab?.url ?? "") || "This page");
   const facts = $("site-facts");
@@ -84,7 +84,10 @@ async function showSite(rows) {
       showNext(rows);
     };
   }
-  const domain = hostOf(profile?.url ?? "");
+}
+
+/** Says so when the page already lists the product. @param {string} domain */
+async function showLink(domain) {
   const found = domain && domain !== hostOf(tab?.url ?? "") ? await inPage(findLink, domain) : "";
   if (found) $("result").replaceChildren(make("p", `This page links to ${domain} (${found}).`));
 }
@@ -161,10 +164,11 @@ async function start() {
   if (!profile) return editProfile();
   $("work").hidden = false;
   $("edit").textContent = `Edit the profile of ${profile.name}`;
+  await showLink(hostOf(profile.url));
   try {
     const rows = await loadCatalog();
     showNext(rows);
-    await showSite(rows);
+    showSite(rows);
   } catch (error) {
     $("site-name").textContent = hostOf(tab?.url ?? "") || "This page";
     $("site-facts").textContent = `The directory catalog did not load: ${error instanceof Error ? error.message : error}. You can still fill the form.`;

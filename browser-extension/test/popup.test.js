@@ -57,7 +57,7 @@ async function shot(popup, name) {
   if (!SHOTS) return;
   for (const scheme of ["light", "dark"]) {
     await popup.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
-    const { data } = await popup.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
+    const { data } = await popup.send("Page.captureScreenshot", { format: "png" });
     await writeFile(`${SHOTS}/${name}-${scheme}.png`, Buffer.from(data, "base64"));
   }
 }
@@ -111,6 +111,7 @@ test("a form gets the texts that fit, and nothing is sent", async () => {
   assert.ok((await popup.page.evaluate("window.inputs")) >= 10);
   assert.equal(sent, 0);
   await shot(popup, "filled");
+  if (SHOTS) await popup.page.screenshot({ path: `${SHOTS}/page.png` });
   await popup.close();
 });
 

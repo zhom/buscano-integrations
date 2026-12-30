@@ -36,8 +36,8 @@ before(async () => {
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", () => done(undefined)));
   const address = server.address();
-  if (address && typeof address === "object") origin = `http://127.0.0.1:${address.port}`;
-  browser = await launch();
+  if (address && typeof address === "object") origin = `http://directory.example:${address.port}`;
+  browser = await launch({}, ["--host-resolver-rules=MAP directory.example 127.0.0.1"]);
   if (SHOTS) await mkdir(SHOTS, { recursive: true });
 });
 after(async () => {

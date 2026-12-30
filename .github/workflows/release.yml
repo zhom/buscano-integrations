@@ -1,0 +1,26 @@
+# Builds the packages of a tag and attaches them to its release. The file names have no version, so
+# releases/latest/download/<name> is always the newest one.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: mkdir -p out
+      - run: node scripts/build.mjs && for name in chromium firefox; do mv dist/*-$name-*.zip ../out/buscano-directory-filler-$name.zip; done
+        working-directory: browser-extension
+      - run: ./build.sh && mv dist/*.zip ../out/buscano-badge.zip
+        working-directory: wordpress
+      - run: npm ci && npm run build && npm pack --ignore-scripts && mv n8n-nodes-buscano-*.tgz ../out/n8n-nodes-buscano.tgz
+        working-directory: n8n
+      - run: gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --notes "Setup guides: https://buscano.com/integrations"
+        env:
+          GH_TOKEN: ${{ github.token }}

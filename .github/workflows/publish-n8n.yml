@@ -1,0 +1,27 @@
+# Publishes n8n-nodes-buscano when a tag `n8n-v*` is pushed. npm trusts this file name (trusted
+# publishing), so there is no token to renew.
+name: Publish n8n node
+on:
+  push:
+    tags: ["n8n-v*"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: n8n
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci && npm test
+      # n8n's own release command runs its linter and build, then `npm publish`.
+      - run: npm run release
+        env:
+          NPM_CONFIG_PROVENANCE: "true"

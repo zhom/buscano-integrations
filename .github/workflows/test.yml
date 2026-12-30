@@ -45,6 +45,8 @@ jobs:
       - run: xvfb-run -a npm test
         env:
           SHOTS: /tmp/shots
+          FIREFOX: /usr/bin/firefox
+          GECKODRIVER: /usr/bin/geckodriver
       - if: always()
         uses: actions/upload-artifact@v7
         with:

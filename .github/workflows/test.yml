@@ -41,7 +41,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run lint
-      - run: npx playwright install chromium
+      - run: npx playwright install chromium | tail -1
       - run: xvfb-run -a npm test
         env:
           SHOTS: /tmp/shots

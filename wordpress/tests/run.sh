@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 [ -d node_modules ] || npm install --no-audit --no-fund --no-package-lock
-npx playwright install chromium-headless-shell
+npx playwright install chromium-headless-shell | tail -1
 port=9417
 log=$(mktemp)
 npx @wp-playground/cli server --port=$port --wp="${1:-latest}" --php="${2:-8.3}" \

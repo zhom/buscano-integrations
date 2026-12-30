@@ -1,6 +1,5 @@
 {
   "landingPage": "/",
-  "login": true,
   "steps": [
     { "step": "activatePlugin", "pluginPath": "buscano-badge/buscano-badge.php" },
     { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; wp_insert_post( array( 'post_title' => 'Badge', 'post_name' => 'badge', 'post_status' => 'publish', 'post_type' => 'page', 'post_content' => '<!-- wp:shortcode -->[buscano_badge]<!-- /wp:shortcode --><!-- wp:buscano/badge {\"launch\":\"https://buscano.com/l/oneworld/\"} /-->' ) );" }

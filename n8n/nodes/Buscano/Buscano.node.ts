@@ -104,6 +104,7 @@ export class Buscano implements INodeType {
 				displayName: 'Listing',
 				name: 'listing',
 				type: 'options',
+				required: true,
 				options: [
 					{ name: 'Free', value: 'free' },
 					{ name: 'Free or Paid', value: 'any' },
@@ -192,6 +193,7 @@ export class Buscano implements INodeType {
 				displayName: 'Issue',
 				name: 'issue',
 				type: 'options',
+				required: true,
 				options: [
 					{ name: 'By ID', value: 'id' },
 					{ name: 'This Week', value: 'current' },

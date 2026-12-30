@@ -5,6 +5,7 @@ const DAY_MS = 86_400_000;
 
 /** The catalog, read from buscano.com at most once a day. @returns {Promise<Directory[]>} */
 export async function loadCatalog() {
+  /** @type {{ catalog?: { read: number, rows: Directory[] } }} */
   const { catalog } = await chrome.storage.local.get("catalog");
   if (catalog && Date.now() - catalog.read < DAY_MS) return catalog.rows;
   try {

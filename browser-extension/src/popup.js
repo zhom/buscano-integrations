@@ -34,11 +34,10 @@ function link(text, href) {
 }
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+/** @type {{ profile?: Profile, done?: Done }} */
 const stored = await chrome.storage.local.get(["profile", "done"]);
-/** @type {Profile | undefined} */
-let profile = stored.profile;
-/** @type {Done} */
-let done = stored.done ?? {};
+let { profile } = stored;
+const done = stored.done ?? {};
 
 /** Runs a function in the page. Undefined on a page that no extension may read. @template T @param {(...args: any[]) => T} func @param {unknown} argument */
 async function inPage(func, argument) {
@@ -132,13 +131,14 @@ function editProfile() {
 }
 
 form.oninput = count;
-form.onsubmit = async (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  profile = /** @type {Profile} */ (Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value).trim()])));
+  const values = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, String(value).trim()]));
+  profile = /** @type {Profile} */ (/** @type {unknown} */ (values));
   await chrome.storage.local.set({ profile });
   form.hidden = true;
   await start();
-};
+});
 $("edit").onclick = editProfile;
 $("cancel").onclick = () => {
   form.hidden = true;

@@ -10,13 +10,18 @@ const TOKEN = 'Zk3v_9xQ-test-token-0123456789abcdef';
 const FILE = `${site}/.well-known/buscano-verify.txt`;
 
 const file = async () => {
-	const answer = await fetch(FILE);
+	const answer = await fetch(FILE, { redirect: 'manual' });
 	return { status: answer.status, type: answer.headers.get('content-type'), text: await answer.text() };
 };
 assert.notEqual((await file()).status, 200, 'no file before the code is saved');
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+await page.goto(`${site}/wp-login.php`);
+await page.locator('#user_login').fill('admin');
+await page.locator('#user_pass').fill('password');
+await page.locator('#wp-submit').click();
+await page.waitForURL(/wp-admin/);
 const save = async (launch, token) => {
 	await page.goto(`${site}/wp-admin/options-general.php?page=buscano-badge`);
 	await page.getByLabel('Launch').fill(launch);

@@ -9,6 +9,13 @@
 
 In n8n, open **Settings > Community nodes > Install** and enter `n8n-nodes-buscano`. The [n8n guide](https://docs.n8n.io/integrations/community-nodes/installation/) has more ways.
 
+On a self-hosted n8n you can also install the file of the [release](https://github.com/zhom/buscano-integrations/releases/latest), then restart n8n:
+
+```sh
+mkdir -p ~/.n8n/nodes && cd ~/.n8n/nodes
+npm install https://github.com/zhom/buscano-integrations/releases/latest/download/n8n-nodes-buscano.tgz
+```
+
 n8n 3 installs a node that n8n has not verified yet only when the environment variable `N8N_UNVERIFIED_PACKAGES_ENABLED=true` is set.
 
 ## Buscano node

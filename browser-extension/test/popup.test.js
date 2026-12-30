@@ -78,17 +78,8 @@ test("the first start asks for the product, and copies it from a launch", async 
 });
 
 test("a form gets the texts that fit, and nothing is sent", async () => {
-  const popup = await open(origin);
-  console.log(await popup.evaluate(`(async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const { profile } = await chrome.storage.local.get("profile");
-    try {
-      const out = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => [location.href, document.links.length] });
-      return JSON.stringify([tab, profile, out]);
-    } catch (error) {
-      return JSON.stringify([tab, profile, error.message]);
-    }
-  })()`));
+  // Another address than in the first test: the harness finds the tab by its address.
+  const popup = await open(`${origin}/submit`);
   assert.match(await popup.evaluate("document.getElementById('result').textContent"), /links to acme\.com \(nofollow\)/);
   await popup.evaluate("document.getElementById('fill').click()");
   await until(() => popup.evaluate("document.getElementById('result').textContent.includes('Filled')"));

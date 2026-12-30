@@ -36,8 +36,12 @@ export async function launch(options = {}, flags = []) {
       await context.close();
       await rm(profile, { recursive: true, force: true });
     },
-    /** Opens a page, then the popup on it. @param {string} url @param {number} [wait] */
-    async open(url, wait = 0) {
+    /**
+     * Opens a page, then the popup on it. A click right after the load gives no access to the tab, so
+     * this waits as a person does.
+     * @param {string} url @param {number} [wait]
+     */
+    async open(url, wait = 1500) {
       const page = await context.newPage();
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20_000 });
       await page.waitForTimeout(wait);

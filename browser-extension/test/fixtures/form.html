@@ -1,24 +1,35 @@
 <!doctype html>
 <html lang="en">
   <title>Submit your startup</title>
+  <style>
+    body { margin: 0; background: #f6f7f9; color: #1b1f24; font: 15px/1.4 system-ui, sans-serif; }
+    header { padding: 14px 40px; background: #fff; border-bottom: 1px solid #dfe3e8; }
+    main { width: 620px; padding: 20px 40px; }
+    #submit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+    #submit > div, #submit > label { display: grid; gap: 4px; align-content: start; }
+    #submit p { margin: 0; }
+    input:not([type="checkbox"]), textarea, select { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid #b9c0c9; border-radius: 6px; background: #fff; font: inherit; }
+    textarea { height: 76px; resize: none; }
+    #q { width: 280px; }
+  </style>
   <header><form role="search"><input id="q" name="q" placeholder="Search products" /></form></header>
   <main>
     <form id="submit" action="/sent" method="post">
-      <label for="a">Startup name *</label><input id="a" name="title" required />
+      <div><label for="a">Startup name *</label><input id="a" name="title" required /></div>
       <label>Website URL <input id="b" type="url" name="link" required /></label>
       <div><p>Tagline</p><div><input id="c" name="field_12" maxlength="30" /></div></div>
-      <label for="d">Short description</label><textarea id="d" maxlength="160"></textarea>
-      <label for="e">Full description</label><textarea id="e"></textarea>
-      <input id="f" name="contactEmail" placeholder="you@company.com" aria-label="Contact email" />
-      <input id="g" name="founderName" placeholder="Your name" />
-      <label for="h">Pricing model</label>
-      <select id="h" required><option value="">Choose one</option><option value="1">Free</option><option value="2">Freemium</option></select>
-      <label for="i">Logo URL</label><input id="i" type="url" />
-      <label for="j">Number of employees *</label><input id="j" required />
-      <label for="k">X (Twitter) handle</label><input id="k" />
-      <label for="l">Name</label><input id="l" value="kept" />
-      <label for="m">Tiny pitch</label><input id="m" maxlength="8" />
-      <label for="n">Password</label><input id="n" type="password" />
+      <div><label for="k">X (Twitter) handle</label><input id="k" /></div>
+      <div><label for="d">Short description</label><textarea id="d" maxlength="160"></textarea></div>
+      <div><label for="e">Full description</label><textarea id="e"></textarea></div>
+      <div><input id="f" name="contactEmail" placeholder="you@company.com" aria-label="Contact email" /></div>
+      <div><input id="g" name="founderName" placeholder="Your name" /></div>
+      <div><label for="h">Pricing model</label>
+      <select id="h" required><option value="">Choose one</option><option value="1">Free</option><option value="2">Freemium</option></select></div>
+      <div><label for="i">Logo URL</label><input id="i" type="url" /></div>
+      <div><label for="j">Number of employees *</label><input id="j" required /></div>
+      <div><label for="l">Name</label><input id="l" value="kept" /></div>
+      <div><label for="m">Tiny pitch</label><input id="m" maxlength="8" /></div>
+      <div><label for="n">Password</label><input id="n" type="password" /></div>
       <label><input id="o" type="checkbox" /> I accept the terms</label>
       <div style="position: absolute; left: -9999px"><label>Website <input id="trap" name="website" /></label></div>
       <input id="trap2" name="url" tabindex="-1" />

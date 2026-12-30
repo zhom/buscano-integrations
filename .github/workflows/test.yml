@@ -1,0 +1,73 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  n8n:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: n8n
+    strategy:
+      fail-fast: false
+      matrix:
+        n8n: [latest, "1.123.0"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: sh test/run.sh "${{ matrix.n8n }}"
+  extension:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: browser-extension
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npx playwright install chromium
+      - run: xvfb-run -a npm test
+        env:
+          SHOTS: /tmp/shots
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: extension-screenshots
+          path: /tmp/shots
+          if-no-files-found: ignore
+  wordpress:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { wordpress: latest, php: "8.3" }
+          - { wordpress: "6.4", php: "7.4" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: mkdir -p /tmp/shots && wordpress/tests/run.sh "${{ matrix.wordpress }}" "${{ matrix.php }}" /tmp/shots
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: wordpress-screenshots-${{ matrix.wordpress }}
+          path: /tmp/shots
+          if-no-files-found: ignore

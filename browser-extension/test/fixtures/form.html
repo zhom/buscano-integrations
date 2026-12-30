@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <title>Submit your startup</title>
+  <header><form role="search"><input id="q" name="q" placeholder="Search products" /></form></header>
+  <main>
+    <form id="submit" action="/sent" method="post">
+      <label for="a">Startup name *</label><input id="a" name="title" required />
+      <label>Website URL <input id="b" type="url" name="link" required /></label>
+      <div><p>Tagline</p><div><input id="c" name="field_12" maxlength="30" /></div></div>
+      <label for="d">Short description</label><textarea id="d" maxlength="160"></textarea>
+      <label for="e">Full description</label><textarea id="e"></textarea>
+      <input id="f" name="contactEmail" placeholder="you@company.com" aria-label="Contact email" />
+      <input id="g" name="founderName" placeholder="Your name" />
+      <label for="h">Pricing model</label>
+      <select id="h" required><option value="">Choose one</option><option value="1">Free</option><option value="2">Freemium</option></select>
+      <label for="i">Logo URL</label><input id="i" type="url" />
+      <label for="j">Number of employees *</label><input id="j" required />
+      <label for="k">X (Twitter) handle</label><input id="k" />
+      <label for="l">Name</label><input id="l" value="kept" />
+      <label for="m">Tiny pitch</label><input id="m" maxlength="8" />
+      <label for="n">Password</label><input id="n" type="password" />
+      <label><input id="o" type="checkbox" /> I accept the terms</label>
+      <div style="position: absolute; left: -9999px"><label>Website <input id="trap" name="website" /></label></div>
+      <input id="trap2" name="url" tabindex="-1" />
+      <button>Submit</button>
+    </form>
+    <a href="https://www.acme.com/?ref=x" rel="nofollow noopener">Acme</a>
+  </main>
+  <script>
+    window.inputs = 0;
+    document.addEventListener("input", () => (window.inputs += 1));
+  </script>
+</html>

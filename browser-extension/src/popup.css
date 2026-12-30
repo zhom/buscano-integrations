@@ -1,0 +1,151 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #09090b);
+  --raised: light-dark(#f4f4f5, #18181b);
+  --edge: light-dark(#8a8a92, #63636b);
+  --fg: light-dark(#09090b, #fafafa);
+  --quiet: light-dark(#52525b, #a1a1aa);
+  --accent: light-dark(#047857, #34d399);
+  --on-accent: light-dark(#ffffff, #022c22);
+  --warn: light-dark(#b45309, #fbbf24);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  width: 360px;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+h2 {
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.quiet {
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: var(--raised);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.link {
+  margin-top: 16px;
+  padding: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#result p {
+  margin-top: 8px;
+}
+
+.warn {
+  color: var(--warn);
+}
+
+ul {
+  margin-top: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+#next li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+form {
+  display: grid;
+  gap: 4px;
+}
+
+label {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: var(--bg);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}

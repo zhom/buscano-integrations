@@ -1,0 +1,23 @@
+{
+  "name": "buscano-browser-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fill the submission form of a startup directory from one saved product profile",
+  "homepage": "https://buscano.com/integrations/browser-extension",
+  "license": "MIT",
+  "author": "Buscano <contact@buscano.com> (https://buscano.com)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc -p .",
+    "test": "npm run build && node --test test/*.test.js",
+    "lint": "npm run build && addons-linter dist/firefox"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^24.0.0",
+    "addons-linter": "^10.18.0",
+    "playwright": "^1.66.1",
+    "typescript": "^5.9.0"
+  }
+}

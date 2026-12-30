@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Buscano</title>
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <main id="work" hidden>
+      <section aria-labelledby="site-name">
+        <h1 id="site-name"></h1>
+        <p id="site-facts" class="quiet"></p>
+        <div class="buttons">
+          <button id="fill" class="primary" type="button">Fill the form</button>
+          <button id="mark" type="button" hidden></button>
+        </div>
+        <div id="result" role="status"></div>
+      </section>
+      <section aria-labelledby="next-title">
+        <h2 id="next-title">Next free directories</h2>
+        <ul id="next"></ul>
+        <p id="count" class="quiet"></p>
+      </section>
+      <button id="edit" class="link" type="button"></button>
+    </main>
+
+    <form id="profile" hidden>
+      <h1>Your product</h1>
+      <p class="quiet">Saved in this browser only.</p>
+      <div class="import">
+        <label for="launch">Copy from your Buscano launch</label>
+        <div class="row">
+          <input id="launch" type="text" placeholder="buscano.com/l/acme" autocomplete="off" spellcheck="false" />
+          <button id="import" type="button">Copy</button>
+        </div>
+        <p id="import-result" role="status"></p>
+      </div>
+      <label for="name">Name</label>
+      <input id="name" name="name" required />
+      <label for="url">Website</label>
+      <input id="url" name="url" type="url" placeholder="https://acme.com" required />
+      <label for="tagline">Tagline <span class="quiet" data-count="tagline"></span></label>
+      <input id="tagline" name="tagline" required />
+      <label for="short">Short description <span class="quiet" data-count="short"></span></label>
+      <textarea id="short" name="short" rows="3" required></textarea>
+      <label for="long">Long description <span class="quiet" data-count="long"></span></label>
+      <textarea id="long" name="long" rows="5"></textarea>
+      <label for="category">Category</label>
+      <input id="category" name="category" placeholder="Developer tools" />
+      <label for="tags">Tags</label>
+      <input id="tags" name="tags" placeholder="api, monitoring" />
+      <label for="pricing">Price</label>
+      <select id="pricing" name="pricing">
+        <option value="">Do not fill</option>
+        <option>Free</option>
+        <option>Freemium</option>
+        <option>Paid</option>
+        <option>Open source</option>
+      </select>
+      <label for="person">Contact name</label>
+      <input id="person" name="person" autocomplete="name" />
+      <label for="email">Contact email</label>
+      <input id="email" name="email" type="email" autocomplete="email" />
+      <label for="x">X account</label>
+      <input id="x" name="x" placeholder="@acme" />
+      <div class="buttons">
+        <button class="primary" type="submit">Save</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </div>
+    </form>
+  </body>
+</html>

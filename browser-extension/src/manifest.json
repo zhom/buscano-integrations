@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Buscano Directory Form Filler",
+  "short_name": "Buscano",
+  "version": "1.0.0",
+  "description": "Fill the submission form of a startup directory from one saved product profile, and see which free directory is next.",
+  "author": "Buscano",
+  "homepage_url": "https://buscano.com/integrations/browser-extension",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": {
+    "default_title": "Fill this directory form",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://buscano.com/*"]
+}

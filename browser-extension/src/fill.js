@@ -7,39 +7,45 @@
  * @returns {import("./types.js").Filled}
  */
 export function fillPage(profile) {
+  /** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Field */
+
+  /** Fields for something else than the profile has: media, other accounts, traps. */
+  const SKIP =
+    /leave .{0,12}(empty|blank)|honey ?pot|captcha|coupon|promo code|search|password|\botp\b|verification code|logo|\bicon|image|screenshot|thumbnail|banner|video|youtube|demo url|loom|linked ?in|github|facebook|instagram|discord|telegram|tik ?tok|reddit|snapchat|pinterest|threads|mastodon|bluesky|whatsapp|product ?hunt|app ?store|play ?store|\brss\b|affiliate|reciprocal|back ?link|badge|(pricing|privacy|terms|blog|docs?|changelog|careers?)( page| policy)? (url|link)/;
   /** The first rule that matches the words of a field wins. @type {[RegExp, string[] | null][]} */
   const RULES = [
-    [/leave .{0,12}(empty|blank)|honey ?pot|captcha|coupon|promo code|search|password|\botp\b|verification code|job title|\brole\b|phone|address\b|city|country/, null],
-    [/(pricing|privacy|terms|blog|docs?|changelog|careers?)( page| policy)? (url|link)/, null],
-    [/logo|icon|image|screenshot|thumbnail|banner|video|youtube|demo url|loom/, null],
-    [/linked ?in|github|facebook|instagram|discord|telegram|tik ?tok|reddit|snapchat|pinterest|threads|mastodon|bluesky|whatsapp|product ?hunt|app ?store|play ?store|rss|affiliate|reciprocal|back ?link|badge/, null],
     [/e[- ]?mail/, [profile.email]],
+    [/job title|\brole\b|phone|\baddress\b|\bcity\b|country/, null],
+    [/pric|\bcost\b/, [profile.pricing]],
     [/twitter|\bx\b.{0,3}(handle|account|profile|url|link)|(on|for) x\b/, [profile.x]],
     [/tag ?line|slogan|head ?line|one[- ]?liner|one sentence|sub ?title|pitch/, [profile.tagline]],
     [/short|brief|summary|excerpt|meta desc/, [profile.short, profile.tagline]],
     [/desc(ription|ribe)?\b|about (the|your)|overview|details|tell us|explain|what .{0,20}(does|is|problem)|introduc|\blong\b/, [profile.long, profile.short, profile.tagline]],
     [/(your|full|first|founder'?s?|maker'?s?|author|contact|submitter|submitted by|owner).{0,14}name|^(founder|maker|author|contact person|submitter)s?\b/, [profile.person]],
     [/\burl\b|web ?site|web ?page|home ?page|\blink\b|domain|https?:/, [profile.url]],
-    [/pric|cost|\bplan\b/, [profile.pricing]],
     [/tags?\b|key ?words?/, [profile.tags]],
     [/categor|industry|niche|topic/, [profile.category]],
-    [/name|title|product|startup|tool|app\b|company|software/, [profile.name]],
+    [/\b(name|title)\b|^(product|startup|tool|app|company|software|project)$/, [profile.name]],
   ];
 
   /** @param {string | null | undefined} text */
   const clean = (text) => (text ?? "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-[\]./]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
 
-  /** @param {Element} field */
+  /** The first line that a person sees in an element. @param {Element | null | undefined} element */
+  const lineOf = (element) => {
+    const text = element instanceof HTMLElement ? element.innerText : (element?.textContent ?? "");
+    return text.split("\n").map((line) => line.replace(/\s+/g, " ").trim()).find(Boolean) ?? "";
+  };
+
+  /** @param {Field} field */
   const labelOf = (field) => {
-    const input = /** @type {HTMLInputElement} */ (field);
-    const byId = (input.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent);
-    const labels = [...(input.labels ?? [])].map((label) => label.textContent);
-    return [...labels, input.getAttribute("aria-label"), ...byId].map((text) => (text ?? "").replace(/\s+/g, " ").trim()).find(Boolean) ?? "";
+    const byId = (field.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean).map((id) => lineOf(document.getElementById(id)));
+    return [...[...(field.labels ?? [])].map(lineOf), field.getAttribute("aria-label")?.trim(), ...byId].find(Boolean) ?? "";
   };
 
   /** The name in a label, without the hint after it. @param {string} text */
   const nameIn = (text) => {
-    const [first = ""] = text.split(/[:(\n]|\. /);
+    const [first = ""] = /^https?:/.test(text) ? [text] : text.split(/[:(]|\. /);
     return (first.trim().length > 2 ? first : text).slice(0, 60);
   };
 
@@ -51,7 +57,7 @@ export function fillPage(profile) {
       if (node.querySelectorAll("input:not([type=hidden]), textarea, select").length > 1) return "";
       for (let before = node.previousElementSibling; before; before = before.previousElementSibling) {
         if (before.matches("input, textarea, select") || before.querySelector("input, textarea, select")) return "";
-        const text = (before.textContent ?? "").replace(/\s+/g, " ").trim();
+        const text = lineOf(before);
         if (text) return text.slice(0, 80);
       }
     }
@@ -73,7 +79,6 @@ export function fillPage(profile) {
     for (const type of ["input", "change", "blur"]) field.dispatchEvent(new Event(type, { bubbles: true }));
   };
 
-  /** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Field */
   const TYPES = ["text", "url", "email", "search", ""];
 
   /** What the page asks for in a field, and the texts for it, best first. @param {Field} field */
@@ -82,9 +87,10 @@ export function fillPage(profile) {
     const label = labelOf(field);
     const before = label ? "" : textBefore(field);
     const placeholder = field.getAttribute("placeholder") ?? "";
+    const words = [label, before, field.name, field.id, placeholder];
     /** @type {string[] | null | undefined} */
-    let texts = type === "email" ? [profile.email] : undefined;
-    for (const word of [label, before, field.name, field.id, placeholder]) {
+    let texts = type === "email" ? [profile.email] : words.some((word) => SKIP.test(clean(nameIn(word)))) ? null : undefined;
+    for (const word of words) {
       if (texts !== undefined) break;
       texts = word ? RULES.find(([rule]) => rule.test(clean(nameIn(word))))?.[1] : undefined;
     }

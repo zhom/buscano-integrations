@@ -36,7 +36,6 @@ assert.deepEqual(await file(), { status: 200, type: 'text/plain; charset=utf-8',
 const preview = page.locator('img[alt="Launched on Buscano"]');
 await preview.scrollIntoViewIfNeeded();
 await page.waitForFunction(() => document.querySelector('img[alt="Launched on Buscano"]')?.naturalWidth > 0);
-if (shots) await page.screenshot({ path: `${shots}/screenshot-1.png` });
 
 await save('not a launch!', '<b>');
 await page.getByText('That is not a launch.').waitFor();
@@ -50,6 +49,16 @@ assert.deepEqual(links, [
 	['https://buscano.com/l/gallerydock', 'https://buscano.com/badge/gallerydock.svg'],
 	['https://buscano.com/l/oneworld', 'https://buscano.com/badge/oneworld.svg'],
 ]);
+
+if (shots) {
+	// The pictures show a made-up launch. Its badge is a real one with another name.
+	const badge = (await (await fetch('https://buscano.com/badge/gallerydock.svg')).text()).replaceAll('GalleryDock', 'Acme');
+	await page.route('https://buscano.com/badge/acme.svg', (route) => route.fulfill({ contentType: 'image/svg+xml', body: badge }));
+	await save('acme', TOKEN);
+	await page.locator('img[alt="Launched on Buscano"]').scrollIntoViewIfNeeded();
+	await page.waitForTimeout(500);
+	await page.screenshot({ path: `${shots}/screenshot-1.png` });
+}
 
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));

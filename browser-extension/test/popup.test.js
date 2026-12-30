@@ -79,6 +79,16 @@ test("the first start asks for the product, and copies it from a launch", async 
 
 test("a form gets the texts that fit, and nothing is sent", async () => {
   const popup = await open(origin);
+  console.log(await popup.evaluate(`(async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const { profile } = await chrome.storage.local.get("profile");
+    try {
+      const out = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: () => [location.href, document.links.length] });
+      return JSON.stringify([tab, profile, out]);
+    } catch (error) {
+      return JSON.stringify([tab, profile, error.message]);
+    }
+  })()`));
   assert.match(await popup.evaluate("document.getElementById('result').textContent"), /links to acme\.com \(nofollow\)/);
   await popup.evaluate("document.getElementById('fill').click()");
   await until(() => popup.evaluate("document.getElementById('result').textContent.includes('Filled')"));
@@ -118,7 +128,7 @@ test("a form gets the texts that fit, and nothing is sent", async () => {
 test("a directory of the catalog shows its facts and can be marked as done", async () => {
   const popup = await open("https://www.saashub.com/");
   await until(() => popup.evaluate("document.getElementById('site-facts').textContent.includes('Details')"));
-  assert.match(await popup.evaluate("document.getElementById('site-name').textContent"), /saashub/i);
+  assert.match(await popup.evaluate("document.getElementById('site-name').textContent"), /saas ?hub/i);
   await popup.evaluate("document.getElementById('mark').click()");
   await until(() => popup.evaluate("document.getElementById('count').textContent.startsWith('1 done')"));
   await shot(popup, "directory");

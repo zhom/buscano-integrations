@@ -21,6 +21,8 @@ jobs:
         working-directory: wordpress
       - run: npm ci && npm run build && npm pack --ignore-scripts && mv n8n-nodes-buscano-*.tgz ../out/n8n-nodes-buscano.tgz
         working-directory: n8n
-      - run: gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" --notes "Setup guides: https://buscano.com/integrations"
+      - run: |
+          gh release create "$GITHUB_REF_NAME" out/* --title "$GITHUB_REF_NAME" \
+            --notes "Setup guides: https://buscano.com/integrations"
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,56 @@
+{
+  "name": "n8n-nodes-buscano",
+  "version": "1.0.0",
+  "description": "n8n nodes for Buscano: find startup directories with a free listing, read the weekly launch board, and start a workflow when a listing changes",
+  "license": "MIT",
+  "homepage": "https://buscano.com/integrations/n8n",
+  "keywords": [
+    "n8n-community-node-package",
+    "buscano",
+    "startup-directories",
+    "directory-submission",
+    "product-launch",
+    "backlinks"
+  ],
+  "author": {
+    "name": "Buscano",
+    "email": "contact@buscano.com",
+    "url": "https://buscano.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhom/buscano-integrations.git",
+    "directory": "n8n"
+  },
+  "bugs": "https://github.com/zhom/buscano-integrations/issues",
+  "scripts": {
+    "build": "n8n-node build",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease",
+    "test": "node --test test/*.test.mts"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [],
+    "nodes": [
+      "dist/nodes/Buscano/Buscano.node.js",
+      "dist/nodes/BuscanoTrigger/BuscanoTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.7.4",
+    "@types/node": "^22.0.0",
+    "eslint": "9.32.0",
+    "prettier": "3.6.2",
+    "typescript": "5.9.2"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}

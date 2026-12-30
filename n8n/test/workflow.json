@@ -1,0 +1,166 @@
+{
+  "id": "buscanoTest",
+  "name": "Buscano test",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "n0",
+      "name": "Start"
+    },
+    {
+      "parameters": {
+        "resource": "directory",
+        "operation": "getAll",
+        "listing": "free",
+        "returnAll": false,
+        "limit": 5,
+        "filters": {
+          "minimumRank": 60
+        }
+      },
+      "type": "n8n-nodes-buscano.buscano",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "id": "n1",
+      "name": "Directories"
+    },
+    {
+      "parameters": {
+        "resource": "directory",
+        "operation": "getAll",
+        "listing": "any",
+        "returnAll": true,
+        "filters": {}
+      },
+      "type": "n8n-nodes-buscano.buscano",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "id": "n2",
+      "name": "All",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "launch",
+        "operation": "getAll",
+        "issue": "id",
+        "issueId": "2026-w52"
+      },
+      "type": "n8n-nodes-buscano.buscano",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "id": "n3",
+      "name": "Board",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "launch",
+        "operation": "get",
+        "launch": "https://buscano.com/l/gallerydock"
+      },
+      "type": "n8n-nodes-buscano.buscano",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "id": "n4",
+      "name": "Launch",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "launch",
+        "operation": "get",
+        "launch": "no-such-launch-99"
+      },
+      "type": "n8n-nodes-buscano.buscano",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "n5",
+      "name": "Missing",
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Directories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Directories": {
+      "main": [
+        [
+          {
+            "node": "All",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All": {
+      "main": [
+        [
+          {
+            "node": "Board",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Board": {
+      "main": [
+        [
+          {
+            "node": "Launch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Launch": {
+      "main": [
+        [
+          {
+            "node": "Missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

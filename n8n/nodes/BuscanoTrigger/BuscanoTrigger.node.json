@@ -1,0 +1,9 @@
+{
+	"node": "n8n-nodes-buscano.buscanoTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing", "Productivity"],
+	"resources": {
+		"primaryDocumentation": [{ "url": "https://buscano.com/integrations/n8n" }]
+	}
+}

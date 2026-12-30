@@ -1,22 +1,23 @@
 /**
  * Fills the form of the page from the profile. The browser runs this function in the page, so it uses
- * nothing from outside itself. It never submits, and never touches a password, a file, a check box, a
- * field with a text in it, or a field that the page hides from people.
+ * nothing from outside itself. It fills one form, the one with the most fields it knows, so a newsletter
+ * box stays empty. It never submits, and never touches a password, a file, a check box, a field with a
+ * text in it, or a field that the page hides from people.
  * @param {import("./types.js").Profile} profile
  * @returns {import("./types.js").Filled}
  */
 export function fillPage(profile) {
   /** The first rule that matches the words of a field wins. @type {[RegExp, string[] | null][]} */
   const RULES = [
-    [/captcha|coupon|promo code|search|password|\botp\b|verification code|job title|\brole\b|phone|address\b|city|country/, null],
+    [/leave .{0,12}(empty|blank)|honey ?pot|captcha|coupon|promo code|search|password|\botp\b|verification code|job title|\brole\b|phone|address\b|city|country/, null],
     [/(pricing|privacy|terms|blog|docs?|changelog|careers?)( page| policy)? (url|link)/, null],
     [/logo|icon|image|screenshot|thumbnail|banner|video|youtube|demo url|loom/, null],
-    [/linked ?in|github|facebook|instagram|discord|telegram|tiktok|product ?hunt|app ?store|play ?store|rss|affiliate|reciprocal|back ?link|badge/, null],
+    [/linked ?in|github|facebook|instagram|discord|telegram|tik ?tok|reddit|snapchat|pinterest|threads|mastodon|bluesky|whatsapp|product ?hunt|app ?store|play ?store|rss|affiliate|reciprocal|back ?link|badge/, null],
     [/e[- ]?mail/, [profile.email]],
     [/twitter|\bx\b.{0,3}(handle|account|profile|url|link)|(on|for) x\b/, [profile.x]],
     [/tag ?line|slogan|head ?line|one[- ]?liner|one sentence|sub ?title|pitch/, [profile.tagline]],
     [/short|brief|summary|excerpt|meta desc/, [profile.short, profile.tagline]],
-    [/descri|about (the|your)|overview|details|tell us|what (does|is|problem)|introduc|long/, [profile.long, profile.short, profile.tagline]],
+    [/desc(ription|ribe)?\b|about (the|your)|overview|details|tell us|explain|what .{0,20}(does|is|problem)|introduc|\blong\b/, [profile.long, profile.short, profile.tagline]],
     [/(your|full|first|founder'?s?|maker'?s?|author|contact|submitter|submitted by|owner).{0,14}name|^(founder|maker|author|contact person|submitter)s?\b/, [profile.person]],
     [/\burl\b|web ?site|web ?page|home ?page|\blink\b|domain|https?:/, [profile.url]],
     [/pric|cost|\bplan\b/, [profile.pricing]],
@@ -34,6 +35,12 @@ export function fillPage(profile) {
     const byId = (input.getAttribute("aria-labelledby") ?? "").split(/\s+/).filter(Boolean).map((id) => document.getElementById(id)?.textContent);
     const labels = [...(input.labels ?? [])].map((label) => label.textContent);
     return [...labels, input.getAttribute("aria-label"), ...byId].map((text) => (text ?? "").replace(/\s+/g, " ").trim()).find(Boolean) ?? "";
+  };
+
+  /** The name in a label, without the hint after it. @param {string} text */
+  const nameIn = (text) => {
+    const [first = ""] = text.split(/[:(\n]|\. /);
+    return (first.trim().length > 2 ? first : text).slice(0, 60);
   };
 
   /** The text before a field that has no label of its own. @param {Element} field */
@@ -66,35 +73,49 @@ export function fillPage(profile) {
     for (const type of ["input", "change", "blur"]) field.dispatchEvent(new Event(type, { bubbles: true }));
   };
 
-  /** @type {import("./types.js").Filled} */
-  const result = { filled: [], tooLong: [], left: [] };
+  /** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Field */
   const TYPES = ["text", "url", "email", "search", ""];
-  /** @type {Set<string>} */
-  const used = new Set();
 
-  for (const element of document.querySelectorAll("input, textarea, select")) {
-    const field = /** @type {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} */ (element);
+  /** What the page asks for in a field, and the texts for it, best first. @param {Field} field */
+  const read = (field) => {
     const type = field.tagName === "INPUT" ? (field.getAttribute("type") ?? "").toLowerCase() : "";
-    if (!TYPES.includes(type) || field.disabled || ("readOnly" in field && field.readOnly) || !isShown(field)) continue;
-    if (field.closest("header, nav, footer, [role=search]")) continue;
-
     const label = labelOf(field);
-    const words = [label, field.getAttribute("placeholder"), label ? "" : textBefore(field), field.name, field.id].filter(Boolean);
-    const shown = (label || field.getAttribute("placeholder") || textBefore(field) || field.name || field.id || "a field").replace(/\s*\*\s*$/, "").slice(0, 60);
-    const required = field.required || field.getAttribute("aria-required") === "true" || /\*\s*$/.test(label);
+    const before = label ? "" : textBefore(field);
+    const placeholder = field.getAttribute("placeholder") ?? "";
     /** @type {string[] | null | undefined} */
     let texts = type === "email" ? [profile.email] : undefined;
-    for (const word of words) {
+    for (const word of [label, before, field.name, field.id, placeholder]) {
       if (texts !== undefined) break;
-      texts = RULES.find(([rule]) => rule.test(clean(word)))?.[1];
+      texts = word ? RULES.find(([rule]) => rule.test(clean(nameIn(word))))?.[1] : undefined;
     }
     if (type === "url" && texts === undefined) texts = [profile.url];
-    const choices = (texts ?? []).filter(Boolean);
+    // A text area is for prose. An address in it is a wrong guess.
+    if (field instanceof HTMLTextAreaElement && (texts?.includes(profile.url) || texts?.includes(profile.email))) texts = undefined;
+    const shown = nameIn(label || before || placeholder || field.name || field.id || "a field").replace(/\s*\*\s*$/, "").trim();
+    const required = field.required || field.getAttribute("aria-required") === "true" || /\*\s*$/.test(label);
+    return { field, shown, required, texts: (texts ?? []).filter(Boolean) };
+  };
 
+  const open = [...document.querySelectorAll("input, textarea, select")]
+    .map((element) => /** @type {Field} */ (element))
+    .filter((field) => {
+      const type = field.tagName === "INPUT" ? (field.getAttribute("type") ?? "").toLowerCase() : "";
+      if (!TYPES.includes(type) || field.disabled || ("readOnly" in field && field.readOnly)) return false;
+      return isShown(field) && !field.closest("header, nav, footer, [role=search]");
+    })
+    .map(read);
+  /** @type {Map<HTMLFormElement | null, number>} */
+  const known = new Map();
+  for (const { field, texts } of open) known.set(field.form, (known.get(field.form) ?? 0) + Number(texts.length > 0));
+  const [main] = [...known].sort((a, b) => b[1] - a[1])[0] ?? [null];
+
+  /** @type {import("./types.js").Filled} */
+  const result = { filled: [], tooLong: [], left: [] };
+  let longUsed = false;
+  for (const { field, shown, required, texts } of open.filter((item) => item.field.form === main)) {
     if (field instanceof HTMLSelectElement) {
-      const chosen = field.selectedOptions[0];
-      if (chosen?.value && !chosen.disabled && field.selectedIndex > 0) continue;
-      const option = [...field.options].find((item) => choices.some((text) => clean(item.textContent) === clean(text)));
+      if (field.selectedIndex > 0 && field.value) continue;
+      const option = [...field.options].find((item) => texts.some((text) => clean(item.textContent) === clean(text)));
       if (option) {
         write(field, option.value);
         result.filled.push(shown);
@@ -104,15 +125,16 @@ export function fillPage(profile) {
 
     if (field.value.trim() && !/^https?:\/\/$/.test(field.value.trim())) continue;
     const limit = field.maxLength > 0 ? field.maxLength : Infinity;
-    // Two description fields get two texts: the second one does not repeat the first.
-    const text = choices.find((choice) => choice.length <= limit && !(choice === profile.long && used.has(choice))) ?? choices.find((choice) => choice.length <= limit);
+    const fits = texts.filter((text) => text.length <= limit);
+    // Two description fields get two texts.
+    const text = fits.find((choice) => choice !== profile.long || !longUsed) ?? fits[0];
     if (text) {
       write(field, text);
-      used.add(text);
+      longUsed ||= text === profile.long;
       result.filled.push(shown);
       field.style.outline = "2px solid #10b981";
       field.style.outlineOffset = "1px";
-    } else if (choices.length > 0) result.tooLong.push({ field: shown, limit });
+    } else if (texts.length > 0) result.tooLong.push({ field: shown, limit });
     else if (required) result.left.push(shown);
   }
   return result;

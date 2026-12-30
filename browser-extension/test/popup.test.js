@@ -102,6 +102,10 @@ test("a form gets the texts that fit, and nothing is sent", async () => {
     m: "",
     n: "",
     o: false,
+    r: "",
+    s: "",
+    t: "",
+    u: "",
     trap: "",
     trap2: "",
   });

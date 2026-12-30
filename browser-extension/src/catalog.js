@@ -30,14 +30,14 @@ export function directoryOf(rows, url) {
 }
 
 /**
- * Free directories that are not done, highest rank first.
+ * Free directories that are not done. Those with a recorded form come first, then the highest rank.
  * @param {Directory[]} rows
  * @param {Done} done
  */
 export const nextOf = (rows, done) =>
   rows
     .filter((row) => row.listing === "free" && !done[row.slug] && row.status !== "moved")
-    .toSorted((a, b) => (b.rank ?? -1) - (a.rank ?? -1));
+    .toSorted((a, b) => Number(b.status === "form_recorded") - Number(a.status === "form_recorded") || (b.rank ?? -1) - (a.rank ?? -1));
 
 /**
  * The profile fields that a Buscano launch has.

@@ -6,7 +6,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: test-${{ github.ref }}
+  # Each run on main has its own group, so a newer push never cancels it.
+  group: test-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
   cancel-in-progress: false
 jobs:
   n8n:
